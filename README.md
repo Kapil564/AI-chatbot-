@@ -7,7 +7,7 @@ A persona-based AI chatbot application built for the Scaler Academy assignment. 
 
 ## 🚀 Live Demo
 
-**[Insert Vercel/Netlify Deployment Link Here]**
+**https://personabots.netlify.app/**
 
 *(Note for the evaluator: If the deployed version requires an API key, you can enter your own Gemini API Key securely in the bottom-left settings panel of the app. It is saved locally in your browser and never sent to our servers.)*
 
@@ -27,7 +27,7 @@ A persona-based AI chatbot application built for the Scaler Academy assignment. 
 
 1. **Clone the repository:**
    ```bash
-   git clone [Insert Repository Link Here]
+   git clone https://github.com/your-username/persona-based-assignment.git
    cd persona-based-assignment
    ```
 

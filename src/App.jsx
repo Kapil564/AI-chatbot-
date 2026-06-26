@@ -68,6 +68,27 @@ export default function App() {
   const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   useEffect(() => { scrollToBottom(); }, [messages, isLoading]);
 
+  const streamResponse = (fullText, messageIndex) => {
+    if (!fullText) {
+      setIsLoading(false);
+      return;
+    }
+
+    let index = 0;
+    const interval = window.setInterval(() => {
+      setMessages(prev => prev.map((msg, idx) => {
+        if (idx !== messageIndex) return msg;
+        return { ...msg, content: msg.content + fullText[index] };
+      }));
+
+      index += 1;
+      if (index >= fullText.length) {
+        window.clearInterval(interval);
+        setIsLoading(false);
+      }
+    }, 20);
+  };
+
   const handleSend = async (text) => {
     if (!text.trim() || isLoading) return;
     if (!effectiveKey) {
@@ -80,6 +101,13 @@ export default function App() {
     setInput('');
     setIsLoading(true);
     setError('');
+
+    let assistantMessageIndex = -1;
+    setMessages(prev => {
+      const next = [...prev, { role: 'model', content: '' }];
+      assistantMessageIndex = next.length - 1;
+      return next;
+    });
 
     try {
       const history = [...messages, newUserMsg].map(m => ({
@@ -126,10 +154,10 @@ export default function App() {
 
       if (!textResponse && lastError) throw lastError;
 
-      setMessages(prev => [...prev, { role: 'model', content: textResponse }]);
+      streamResponse(textResponse, assistantMessageIndex);
     } catch (err) {
+      setMessages(prev => prev.filter((_, idx) => idx !== assistantMessageIndex));
       setError(`Error: ${err.message}`);
-    } finally {
       setIsLoading(false);
     }
   };
